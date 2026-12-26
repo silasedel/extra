@@ -1,5 +1,5 @@
 import * as THREE from 'three';import {Gfx,makeSky,Sun,G} from './gfx.js';import {World} from './world.js';import {dropLayers} from './terrain.js';import {makeTrack,LEVELS} from './levels.js';import {Bike} from './physics.js';import {Tricks,Score,KEYS,T as TR} from './tricks.js';import {Rider} from './rider.js';import {Cam} from './camera.js';import {FX} from './fx.js';import {Audio} from './audio.js';import {Bot} from './bot.js';import {clamp,lerp,sat,damp,sstep,noise,V as VV,Q as QQ} from './math.js';
-const SMAX=.67,SMIN=.5;const $=i=>document.getElementById(i),qs=new URLSearchParams(location.search);try{for(const k of Object.keys(localStorage))if(k.startsWith('dropline.best.'))localStorage.removeItem(k)}catch{}
+let __f;const __rest=(t,l)=>{const f=document.hasFocus();if(f||__f===undefined)__f=t;return t-(l||0)<(t-__f<2500?30:1e12)};const SMAX=.67,SMIN=.5;const $=i=>document.getElementById(i),qs=new URLSearchParams(location.search);try{for(const k of Object.keys(localStorage))if(k.startsWith('dropline.best.'))localStorage.removeItem(k)}catch{}
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('dropline-xh.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('dropline-xh.'+k,JSON.stringify(v))}catch{}}};
 const AMB=[[.62,.74,.92],[.50,.53,.56],[.60,.52,.52]];const GROUND=[[.10,.10,.05],[.08,.06,.04],[.22,.10,.055]];
 const fmt=n=>Math.round(n).toLocaleString('en-US');
@@ -68,8 +68,8 @@ class Game{
   this.W.veg.update(c.position,this.f,cor,c.position);this.live(dt);R.envI(this.sky.K.env*this.W.darkAt(b.s));this.fx.update(dt,c.position,this.f,G.uWind.value,AMB[this.li]);if(!this.snd||cut)this.sun.update(c.position,this.f,1);else this.sun.update(c.position,this.f);this.snd=1;
   g.bikeW.copy(R.root.matrixWorld);const w=this.wh;R.n.wheel_front.getWorldPosition(w.f);R.n.wheel_rear.getWorldPosition(w.r);w.d.set(1,0,0).transformDirection(R.root.matrixWorld);w.wf=b.wheelF;w.wr=b.wheelR;
   g.render(this.scene,dt,{cut:cut||this.cam.cut,shutter:.0098,wheels:w});this.cam.cut=0}
- frame(now){const raw=Math.min(.1,(now-(this.last||now-16))/1000);this.last=now;this.now=now;const dt=clamp(raw,.001,.05);if(!this.W||this.loading){return}
-  if(this.state==='menu'){this.mcam(dt);this.sim(0,{});this.draw(dt);this.audio.frame(dt,this.bike,this.li,{menu:1,heli:this.heli()});this.tune(raw);return}
+ frame(now){if(this.state==='menu'&&this.last&&__rest(now,this.last))return;const raw=Math.min(.1,(now-(this.last||now-16))/1000);this.last=now;this.now=now;const dt=clamp(raw,.001,.05);if(!this.W||this.loading){return}
+  if(this.state==='menu'){this.mcam(dt);this.sim(0,{});this.draw(dt);this.audio.frame(dt,this.bike,this.li,{menu:1,heli:this.heli()});return}
   if(this.state==='pause')return;
   // time stretches a little at the top of a big jump
   const b=this.bike,hang=this.state==='ride'&&b.state==='air'&&!b.crashed&&(b.clr||0)>2.6&&b.tOff>.35;this.ts=damp(this.ts||1,hang?lerp(.70,1,sat((Math.abs(b.v[1])-1.5)/5.5)):1,hang?5:9,dt);
