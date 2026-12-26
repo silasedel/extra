@@ -117,7 +117,7 @@ export class Sun{
  constructor(scene){this.l=CAS.map(([r,f,s],i)=>{const l=new THREE.DirectionalLight(0xffffff,i?0:1);l.castShadow=true;const c=l.shadow.camera;c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=i===2?1600:700;l.shadow.mapSize.set(s,s);l.shadow.bias=[-.00006,-.0002,-.0009][i];l.shadow.normalBias=[.012,.06,.62][i];l.shadow.radius=[1.8,1.5,1.3][i];l.shadow.autoUpdate=false;l.shadow.needsUpdate=true;c.userData.cas=i;l.userData.cas=i;scene.add(l,l.target);return l});this.n=0;this.X=new THREE.Vector3();this.Y=new THREE.Vector3();this.c=new THREE.Vector3()}
  set(col){this.l[0].color.copy(col);this.l[0].intensity=1}
  update(focus,fwd,force){const d=G.uSunDir.value;this.X.set(0,1,0).cross(d).normalize();this.Y.copy(d).cross(this.X).normalize();this.n++;
-  this.l.forEach((l,i)=>{const due=force||i===0||(i===1&&this.n%2===0)||(i===2&&this.n%4===1);l.shadow.needsUpdate=!!due;if(!due)return;const[r,f,s]=CAS[i];const tx=2*r/s*(i===2?8:1);const c=this.c.copy(focus).addScaledVector(fwd,f);const a=Math.round(c.dot(this.X)/tx)*tx,b=Math.round(c.dot(this.Y)/tx)*tx,e=c.dot(d);
+  this.l.forEach((l,i)=>{const due=force||i===0||(i===1&&this.n%3===0)||(i===2&&this.n%6===1);l.shadow.needsUpdate=!!due;if(!due)return;const[r,f,s]=CAS[i];const tx=2*r/s*(i===2?8:1);const c=this.c.copy(focus).addScaledVector(fwd,f);const a=Math.round(c.dot(this.X)/tx)*tx,b=Math.round(c.dot(this.Y)/tx)*tx,e=c.dot(d);
    l.target.position.set(0,0,0).addScaledVector(this.X,a).addScaledVector(this.Y,b).addScaledVector(d,e);l.position.copy(l.target.position).addScaledVector(d,i===2?900:350);l.updateMatrixWorld();l.target.updateMatrixWorld()})}
 }
 // ---------------------------------------------------------------- renderer + post
